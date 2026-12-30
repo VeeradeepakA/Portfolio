@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0F2740" id="theme-color-meta">
+  <title>Page Not Found | Veeradeepak A</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("portfolio-theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var theme = saved === "light" || saved === "dark" ? saved : (prefersDark ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body class="notfound-body">
+  <main class="notfound-card">
+    <span class="eyebrow">404 Error</span>
+    <h1>Page Not Found</h1>
+    <p>The page you requested does not exist on Veeradeepak A&rsquo;s engineering portfolio website.</p>
+    <div class="notfound-actions">
+      <a class="btn btn-navy" href="./index.html">Return to Portfolio</a>
+      <a class="btn btn-outline-navy" href="./assets/Veeradeepak_A_Professional_Resume.pdf" download>Download Resume PDF</a>
+    </div>
+  </main>
+</body>
+</html>
