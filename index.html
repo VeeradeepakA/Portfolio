@@ -609,22 +609,30 @@
             </div>
           </div>
 
-          <form class="card contact-form reveal" id="contact-form" novalidate>
-            <h3>Send an Email Inquiry</h3>
-            <p class="form-hint">This static website has no backend server &mdash; submitting this form opens your default email client with a pre-filled message addressed to <strong>veeradeepak5898@gmail.com</strong>.</p>
+          <form class="card contact-form reveal" id="contact-form" action="https://api.web3forms.com/submit" method="POST" novalidate>
+            <h3>Send an Inquiry</h3>
+            <p class="form-hint">Send your message directly without opening an email application. Inquiries are delivered straight to <strong>veeradeepak5898@gmail.com</strong>.</p>
+            <input type="hidden" name="access_key" value="e625cc6c-0d90-4330-a323-b729d0b2e338">
+            <input type="hidden" name="subject" value="New Portfolio Inquiry - Veeradeepak A">
+            <input type="hidden" name="from_name" value="Veeradeepak A Portfolio">
+            <input type="checkbox" name="botcheck" id="f-botcheck" class="botcheck-field" tabindex="-1" autocomplete="off" aria-hidden="true">
             <div class="field">
-              <label for="f-name">Your Name</label>
-              <input id="f-name" type="text" placeholder="Enter your full name" required>
+              <label for="f-name">Full Name <span class="required-mark" aria-hidden="true">*</span></label>
+              <input id="f-name" name="name" type="text" placeholder="Enter your full name" autocomplete="name" required aria-required="true">
+            </div>
+            <div class="field">
+              <label for="f-email">Email Address <span class="required-mark" aria-hidden="true">*</span></label>
+              <input id="f-email" name="email" type="email" placeholder="you@company.com" autocomplete="email" required aria-required="true">
             </div>
             <div class="field">
               <label for="f-company">Company / Organization</label>
-              <input id="f-company" type="text" placeholder="Optional">
+              <input id="f-company" name="company" type="text" placeholder="Optional" autocomplete="organization">
             </div>
             <div class="field">
-              <label for="f-msg">Message</label>
-              <textarea id="f-msg" rows="4" placeholder="Share role details, location, or interview availability..." required></textarea>
+              <label for="f-msg">Message <span class="required-mark" aria-hidden="true">*</span></label>
+              <textarea id="f-msg" name="message" rows="4" placeholder="Share role details, location, or interview availability..." required aria-required="true"></textarea>
             </div>
-            <button class="btn btn-navy" type="submit">Open Email Client &rarr;</button>
+            <button class="btn btn-navy" id="submit-btn" type="submit">Send Message &rarr;</button>
             <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
           </form>
         </div>

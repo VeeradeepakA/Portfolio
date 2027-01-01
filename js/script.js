@@ -1,6 +1,6 @@
 // Veeradeepak A — Portfolio Website Interactions (Vanilla JS, Zero Dependencies)
 // Includes accessible Light/Dark theme persistence, OS preference sync, mobile nav,
-// active section tracking, scroll reveals, QC filter tabs, copy buttons & mailto form.
+// active section tracking, scroll reveals, QC filter tabs, copy buttons & Web3Forms contact form.
 
 (function () {
   "use strict";
@@ -177,24 +177,150 @@
     });
   });
 
-  // Static email-client inquiry form
+  // Web3Forms asynchronous contact form
   var form = document.getElementById("contact-form");
   var status = document.getElementById("form-status");
+  var submitBtn = document.getElementById("submit-btn");
+  var isSubmitting = false;
+
+  var MSG_SENDING = "Sending your message...";
+  var MSG_SUCCESS = "Thank you! Your message has been sent successfully. Veeradeepak will get back to you.";
+  var MSG_ERROR = "Unable to send your message. Please try again later or contact directly by email.";
+
+  function setStatus(message, state) {
+    if (!status) return;
+    status.textContent = message;
+    status.classList.remove("is-sending", "is-success", "is-error");
+    if (state) status.classList.add("is-" + state);
+  }
+
+  function isValidEmail(value) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
+  }
+
+  function setFieldValidity(field, isValid) {
+    if (!field) return;
+    if (isValid) {
+      field.removeAttribute("aria-invalid");
+    } else {
+      field.setAttribute("aria-invalid", "true");
+    }
+  }
+
   if (form) {
+    var nameInput = document.getElementById("f-name");
+    var emailInput = document.getElementById("f-email");
+    var companyInput = document.getElementById("f-company");
+    var msgInput = document.getElementById("f-msg");
+    var botcheckInput = document.getElementById("f-botcheck");
+    var defaultBtnText = submitBtn ? submitBtn.textContent : "Send Message \u2192";
+
+    [nameInput, emailInput, msgInput].forEach(function (field) {
+      if (!field) return;
+      field.addEventListener("input", function () {
+        if (field.getAttribute("aria-invalid") === "true") {
+          setFieldValidity(field, true);
+        }
+      });
+    });
+
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      var name = document.getElementById("f-name").value.trim();
-      var company = document.getElementById("f-company").value.trim();
-      var msg = document.getElementById("f-msg").value.trim();
-      if (!name || !msg) {
-        if (status) status.textContent = "Please provide your name and message before opening your email client.";
+
+      if (isSubmitting) return;
+
+      // Honeypot spam check: silently ignore automated bot submissions
+      if (botcheckInput && botcheckInput.checked) return;
+
+      var name = nameInput ? nameInput.value.trim() : "";
+      var email = emailInput ? emailInput.value.trim() : "";
+      var company = companyInput ? companyInput.value.trim() : "";
+      var msg = msgInput ? msgInput.value.trim() : "";
+
+      var nameValid = name.length > 0;
+      var emailValid = email.length > 0 && isValidEmail(email);
+      var msgValid = msg.length > 0;
+
+      setFieldValidity(nameInput, nameValid);
+      setFieldValidity(emailInput, emailValid);
+      setFieldValidity(msgInput, msgValid);
+
+      if (!nameValid || !emailValid || !msgValid) {
+        var firstInvalid = !nameValid ? nameInput : (!emailValid ? emailInput : msgInput);
+        if (!nameValid) {
+          setStatus("Please enter your full name.", "error");
+        } else if (!email) {
+          setStatus("Please enter your email address.", "error");
+        } else if (!emailValid) {
+          setStatus("Please enter a valid email address.", "error");
+        } else {
+          setStatus("Please enter your message before sending.", "error");
+        }
+        if (firstInvalid) firstInvalid.focus();
         return;
       }
-      var subject = "Engineering Opportunity Inquiry" + (company ? " — " + company : "");
-      var body = "Hello Veeradeepak,\n\n" + msg + "\n\nRegards,\n" + name + (company ? "\n" + company : "");
-      var href = "mailto:veeradeepak5898@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-      if (status) status.textContent = "Opening your email client with a pre-filled draft to veeradeepak5898@gmail.com.";
-      window.location.href = href;
+
+      var accessKeyInput = form.querySelector('input[name="access_key"]');
+      var subjectInput = form.querySelector('input[name="subject"]');
+      var fromNameInput = form.querySelector('input[name="from_name"]');
+
+      var payload = {
+        access_key: accessKeyInput ? accessKeyInput.value.trim() : "",
+        subject: subjectInput ? subjectInput.value.trim() : "New Portfolio Inquiry - Veeradeepak A",
+        from_name: fromNameInput ? fromNameInput.value.trim() : "Veeradeepak A Portfolio",
+        replyto: email,
+        name: name,
+        email: email,
+        company: company,
+        message: msg,
+        botcheck: ""
+      };
+
+      isSubmitting = true;
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.setAttribute("aria-busy", "true");
+        submitBtn.textContent = "Sending...";
+      }
+      setStatus(MSG_SENDING, "sending");
+
+      fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify(payload)
+      })
+        .then(function (response) {
+          return response.json().then(function (data) {
+            return { ok: response.ok, data: data };
+          }).catch(function () {
+            return { ok: false, data: null };
+          });
+        })
+        .then(function (result) {
+          if (result.ok && result.data && result.data.success === true) {
+            setStatus(MSG_SUCCESS, "success");
+            form.reset();
+            [nameInput, emailInput, msgInput].forEach(function (field) {
+              setFieldValidity(field, true);
+            });
+          } else {
+            setStatus(MSG_ERROR, "error");
+          }
+        })
+        .catch(function () {
+          setStatus(MSG_ERROR, "error");
+        })
+        .finally(function () {
+          isSubmitting = false;
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.removeAttribute("aria-busy");
+            submitBtn.textContent = defaultBtnText;
+          }
+        });
     });
   }
 })();
